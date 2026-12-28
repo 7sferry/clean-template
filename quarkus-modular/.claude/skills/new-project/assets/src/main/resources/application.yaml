@@ -1,0 +1,10 @@
+quarkus:
+  application:
+    name: __app__
+  http:
+    port: __port__
+  rest:
+    path: /api
+  smallrye-openapi:
+    info-title: __app__
+    info-version: 1.0.0
