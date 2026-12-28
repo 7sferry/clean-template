@@ -6,8 +6,8 @@ Rules for a Java backend built with Clean Architecture on Quarkus. `<svc>` is a 
 
 | Concern | Technology |
 |---|---|
-| Runtime | Java 25, Quarkus 3.40 (Quarkus REST + Jackson, ArC CDI, YAML config) |
-| Persistence | Hibernate ORM with Panache (repository pattern), PostgreSQL |
+| Runtime | Java 21, Quarkus 3.40 (Quarkus REST + Jackson, ArC CDI, YAML config) |
+| Persistence | Hibernate ORM with Panache (repository pattern); each service chooses its database when it first stores data |
 | API docs | SmallRye OpenAPI + Swagger UI |
 | Validation | Jakarta Bean Validation (Hibernate Validator) on requests, compact constructors in the domain |
 | Ids | ULID strings from `utils/identity-generator` |
@@ -107,6 +107,7 @@ A use case returns its result through the presenter, never as a return value.
 
 ## Configuration
 
+- A new service has no database. Define it with the `add-persistence` skill, and never assume which one. `domain` and `core` don't know what is behind a gateway.
 - Everything is in `<svc>-web-service/src/main/resources/application.yaml` with local development values. Other environments override with variables such as `QUARKUS_DATASOURCE_PASSWORD`. Never commit a real secret.
 
 ## Tests
@@ -159,7 +160,8 @@ They live in `.claude/skills/`. Read the matching `SKILL.md` before starting.
 | Task | Skill |
 |---|---|
 | Start a project or add a service | `new-service` |
-| Add a feature from domain to HTTP | `add-feature` |
-| Add or change an entity, repository or gateway | `add-persistence` |
+| Add a feature, end to end | `add-feature` |
+| Add a use case with its domain types | `add-use-case` |
+| Define the database; add or change an entity, repository or gateway | `add-persistence` |
 | Add or change an endpoint, presenter or error mapping | `add-endpoint` |
 | Write or change a unit test | `write-use-case-test` |

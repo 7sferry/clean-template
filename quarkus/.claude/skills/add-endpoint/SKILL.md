@@ -5,7 +5,7 @@ description: Add or change a REST endpoint in the web-service module of a Quarku
 
 # Add an endpoint
 
-The use case must exist first; if it doesn't, start with `add-feature`. `references/example.md` has a complete endpoint.
+The use case must exist first; if it doesn't, start with `add-use-case`. `references/example.md` has a complete endpoint.
 
 Files go in `webservice/<aggregate>/<feature>/`.
 

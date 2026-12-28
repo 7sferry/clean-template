@@ -1,11 +1,42 @@
 ---
 name: add-persistence
-description: Add or change a JPA entity, Panache repository, query or gateway implementation in the gateway module of a Quarkus Clean Architecture service. Use for new tables or columns, new queries, and implementing an XxxGateway port, including ports backed by something other than the database.
+description: Add or change a JPA entity, Panache repository, query or gateway implementation in the gateway module of a Quarkus Clean Architecture service. Use for choosing the database, new tables or columns, new queries, and implementing an XxxGateway port, including ports backed by something other than the database.
 ---
 
 # Add persistence
 
 `references/example.md` has a complete entity, repository and gateway.
+
+## Database: define it once per service
+
+A new service has no database, and Quarkus can't build once there is an entity without one. Before adding the first entity:
+
+1. Use the database the user names. Ask if they haven't, and don't pick one for them.
+2. Add its driver to the `<svc>-gateway` POM, without a version: `io.quarkus:quarkus-jdbc-<kind>`, where `<kind>` is `postgresql`, `mysql`, `mariadb`, `mssql`, `oracle`, `db2` or `h2`.
+3. Add the datasource and the Hibernate settings under `quarkus:` in `application.yaml`, with local values. Neither may be there without the other: Hibernate settings alone also break the build.
+
+   ```yaml
+     datasource:
+       db-kind: <kind>
+       username: <user>
+       password: <password>
+       jdbc:
+         url: <jdbc-url>
+     hibernate-orm:
+       physical-naming-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+       schema-management:
+         strategy: update
+       log:
+         sql: true
+   ```
+
+4. Document the database in `README.md`, with the statement that creates it.
+
+If the user wants to decide later, write an `InMemoryXxxGateway` over a `ConcurrentHashMap` and add no entity. The feature then works, but its data is lost on restart; say so. Adding `PanacheXxxGateway` later changes only the gateway module and the wiring.
+
+A database that Hibernate ORM doesn't support gets its own client and prefix, e.g. `MongoXxxGateway`. The entity and repository rules below don't apply to it.
+
+Keep queries in JPQL or Panache syntax, so they work on any of these databases.
 
 ## Entity: `gateway/<aggregate>/entity/XxxJpa`
 

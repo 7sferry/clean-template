@@ -1,6 +1,6 @@
 # Example: DefaultUserRegistrationUseCaseTest
 
-Tests of the use case in the `add-feature` example. Banners are left out of the listings; real files have one.
+Tests of the use case in the `add-use-case` example. Banners are left out of the listings; real files have one.
 
 `user-service/user-core/src/test/java/com/ferry/user/core/user/registration/DefaultUserRegistrationUseCaseTest.java`
 

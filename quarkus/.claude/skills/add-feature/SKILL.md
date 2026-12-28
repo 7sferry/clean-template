@@ -1,73 +1,58 @@
 ---
 name: add-feature
-description: Add a feature or use case to a Quarkus Clean Architecture service, from the domain through core, gateway and web-service, with wiring and tests. Use when asked for new business behaviour such as "add user registration" or "let users deactivate their account". For a change inside one layer only, use add-persistence, add-endpoint or write-use-case-test.
+description: Deliver a complete feature in a Quarkus Clean Architecture service, from the request through domain, core, tests, gateway, endpoint, wiring and README to a checked result. Use when asked for new behaviour that a client can call, such as "add user registration" or "let users look up their profile". For work inside one layer, use add-use-case, add-persistence, add-endpoint or write-use-case-test.
 ---
 
-# Add a feature
+# Add a feature, end to end
 
-Work from the inside out, so each layer compiles against the one before it. `references/example.md` has the domain and core files of a complete feature.
+Work from the inside out, so each layer compiles against the one before it. Read each skill named below when you reach its step. `references/example.md` shows a whole feature, user detail, in one place.
 
-## 1. Settle the behaviour
+## 1. Agree on the contract
 
-Write down the input, the result, every rule, and what happens when each rule is broken. Read an existing feature of the same service and match it. Ask the user only about business rules the request leaves open.
+Read `AGENTS.md` and one existing feature of the same service. Then write down:
 
-Name the feature after what it does, as a noun: `user/registration`, `user/detail`, `user/deactivation`.
+- **Name**: a noun under its aggregate, e.g. `user/detail`
+- **Endpoint**: method, path, and whether it needs a token
+- **Input**: each field, its type and its rules
+- **Result**: the success status and each response field
+- **Failures**: each broken rule, its exception and its status
 
-## 2. Domain
+Fill gaps in style from the existing features. Ask the user about business rules and access that the request leaves open. If the service doesn't exist yet, run `new-service` first. If the feature stores data and the service has no database yet, ask which one to use; `add-persistence` explains how to define it.
 
-- Add a value object for each input that has a rule, with its limits as constants and an `InvalidXxxException`.
-- Add the behaviour to the aggregate: a static factory for creation, a method returning a new instance for a change.
-- Put an exception used by one feature in that feature's domain package, and a shared one in `common/exception`.
+## 2. Build it
 
-A value object is rebuilt each time a row is read. Tightening its rule therefore makes older rows that break it unreadable, so check the stored data first.
+| Step | Skill | Result |
+|---|---|---|
+| 1. Domain and core | `add-use-case` | value objects, exceptions, the six core files |
+| 2. Test | `write-use-case-test` | one test for each rule, one for success |
+| 3. Gateway | `add-persistence` | `<Implementation>XxxGateway`, plus entity and repository changes |
+| 4. Web | `add-endpoint` | controller, presenter, response body, exception mapping |
+| 5. Wiring | `add-use-case`, "Wire" | gateway and use case in `<Svc>WebConfig` |
+| 6. Documentation | none | the feature and its endpoint in `README.md` |
 
-## 3. Core
+A feature that only reads usually needs no new domain type, entity or repository. Reuse what is there.
 
-Create the six files. In `DefaultXxxUseCase`, keep this order:
+## 3. Check it
 
-1. `request.validate()`
-2. Build the value objects, which applies the domain rules.
-3. Check the rules that need the gateway, and throw a domain exception when one fails.
-4. Change state through the gateway.
-5. `presenter.present(new XxxResponse(...))`
-
-The gateway port takes and returns domain types, and has only the methods this feature uses. Don't reuse another feature's gateway port.
-
-## 4. Test
-
-Write `DefaultXxxUseCaseTest` with the `write-use-case-test` skill.
-
-## 5. Gateway
-
-Write `<Implementation>XxxGateway` with the `add-persistence` skill.
-
-## 6. Web
-
-Add the controller, presenter, response body and exception mappings with the `add-endpoint` skill.
-
-## 7. Wire
-
-In `<Svc>WebConfig`, add the gateway and then the use case. Both methods return the interface:
-
-```java
-	@Produces
-	@ApplicationScoped
-	UserRegistrationGateway userRegistrationGateway(UserPanacheRepository userPanacheRepository, IdGenerator idGenerator){
-		return new PanacheUserRegistrationGateway(userPanacheRepository, idGenerator);
-	}
-
-	@Produces
-	@ApplicationScoped
-	UserRegistrationUseCase userRegistrationUseCase(UserRegistrationGateway userRegistrationGateway){
-		return new DefaultUserRegistrationUseCase(userRegistrationGateway);
-	}
-```
-
-## Done when
+Go through the list by reading the code:
 
 - [ ] `domain` and `core` import nothing from Quarkus, CDI, JPA, JAX-RS or OpenAPI
+- [ ] every failure in the contract has a test, unless only the web layer can cause it
 - [ ] every new domain exception is mapped in `<Svc>WebExceptionHandler`
 - [ ] the gateway and the use case are both produced in `<Svc>WebConfig`
-- [ ] every rule from step 1 has a test
-- [ ] `README.md` lists the feature and its endpoint
+- [ ] a missing request body gives 400
+- [ ] the `@APIResponse` list matches the statuses in the contract
 - [ ] every new file has one banner
+
+Then check it by running it, if the user asked for that. Otherwise give them the commands:
+
+```bash
+./mvnw install
+./mvnw quarkus:dev -pl <svc>-service/<svc>-web-service
+```
+
+Add one `curl` call for success and one for each failure in the contract, with the status to expect.
+
+## 4. Report
+
+State the endpoint, what was checked and what was not, any SQL the user has to run, and a commit message.

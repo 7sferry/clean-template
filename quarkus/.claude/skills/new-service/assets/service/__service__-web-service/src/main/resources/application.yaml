@@ -5,18 +5,6 @@ quarkus:
     disabled: true
   http:
     port: __port__
-  datasource:
-    db-kind: postgresql
-    username: postgres
-    password: '12345'
-    jdbc:
-      url: jdbc:postgresql://localhost:5432/__database__
-  hibernate-orm:
-    physical-naming-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
-    schema-management:
-      strategy: update
-    log:
-      sql: true
   smallrye-openapi:
     info-title: __service__-web-service
     info-version: 1.0.0

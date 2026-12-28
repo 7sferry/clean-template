@@ -5,8 +5,8 @@
 #########################
 set -euo pipefail
 
-if [ $# -ne 4 ]; then
-	echo "usage: scaffold.sh <repo-root> <service> <port> <database>" >&2
+if [ $# -ne 3 ]; then
+	echo "usage: scaffold.sh <repo-root> <service> <port>" >&2
 	exit 2
 fi
 
@@ -14,11 +14,9 @@ assets="$(cd "$(dirname "$0")/../assets" && pwd)"
 root="$1"
 service="$2"
 port="$3"
-database="$4"
 
 [[ "$service" =~ ^[a-z][a-z0-9]*$ ]] || { echo "service must be one lowercase word: $service" >&2; exit 2; }
 [[ "$port" =~ ^[0-9]+$ ]] || { echo "port must be a number: $port" >&2; exit 2; }
-[[ "$database" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "database must be snake_case: $database" >&2; exit 2; }
 
 mkdir -p "$root"
 root="$(cd "$root" && pwd)"
@@ -47,7 +45,7 @@ render(){
 		[ ! -e "$to/$path" ] || continue
 		mkdir -p "$(dirname "$to/$path")"
 		sed -e "s/__service__/$service/g" -e "s/__Service__/$pascal/g" -e "s/__project__/$project/g" \
-			-e "s/__port__/$port/g" -e "s/__database__/$database/g" \
+			-e "s/__port__/$port/g" \
 			-e "s/__java_date__/$java_date/g" -e "s/__xml_date__/$xml_date/g" "$file" > "$to/$path"
 	done < <(find "$from" -type f -print0)
 }
